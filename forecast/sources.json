@@ -1,0 +1,10 @@
+{
+  "2026-12-14": "https://data.opentransportdata.swiss/dataset/2091d9b2-8012-4d70-bf90-214ee6a9b458/resource/a428c786-2fa3-41c9-8983-35b93cd59c11/download/2026-12-14_istdaten.csv",
+  "2026-12-15": "https://data.opentransportdata.swiss/dataset/2091d9b2-8012-4d70-bf90-214ee6a9b458/resource/ec4565a4-0358-43bb-bfe4-cd6b9eaa7edc/download/2026-12-15_istdaten.csv",
+  "2026-12-16": "https://data.opentransportdata.swiss/dataset/2091d9b2-8012-4d70-bf90-214ee6a9b458/resource/f635f468-257a-4b0d-b7e9-2c7ebf4e9a6c/download/2026-12-16_istdaten.csv",
+  "2026-12-18": "https://data.opentransportdata.swiss/dataset/2091d9b2-8012-4d70-bf90-214ee6a9b458/resource/d4adbbd0-4053-480c-9b94-8e365e809697/download/2026-12-18_istdaten.csv",
+  "2026-12-21": "https://data.opentransportdata.swiss/dataset/2091d9b2-8012-4d70-bf90-214ee6a9b458/resource/1bbdaf36-5637-43c1-9d5a-0befc9a1ecfb/download/2026-12-21_istdaten.csv",
+  "2026-12-22": "https://data.opentransportdata.swiss/dataset/2091d9b2-8012-4d70-bf90-214ee6a9b458/resource/a6d81988-b80e-42cd-81e5-f7ea16819c6b/download/2026-12-22_istdaten.csv",
+  "2026-12-24": "https://data.opentransportdata.swiss/dataset/2091d9b2-8012-4d70-bf90-214ee6a9b458/resource/db084d84-6599-4c9f-9bbf-d501e91d8fab/download/2026-12-24_istdaten.csv",
+  "schedule": "https://data.opentransportdata.swiss/dataset/10155d9d-5625-43a4-988c-88a69b3874ac/resource/5e9c3651-d3c5-47de-bdb9-541160b81f0c/download/gtfs_fp2027_20261210.zip"
+}

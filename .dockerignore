@@ -1,0 +1,5 @@
+**
+!backend/
+!backend/service/
+!backend/service/target/
+!backend/service/target/ato5-service-*.jar

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ato5 · Swiss 40 forecast evaluation</title>
+<meta name="description" content="Offline comparison of two models for morning rail journeys from Winterthur to Zürich HB, December 2026.">
+<style>
+:root {
+  color-scheme:light dark;
+  --ink:#182940; --muted:#53637a; --line:#dce2e9; --page:#f5f6f8; --panel:white;
+  --sky:linear-gradient(115deg,#fff6df,#ffdcaf); --ok:#156853; --warn:#a23616; --blue:#22599d;
+  font:100%/1.55 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  color:var(--ink); background:var(--page);
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --ink:#edf4ff; --muted:#afbed5; --line:#344661; --page:#0d1729; --panel:#17263d;
+    --sky:linear-gradient(115deg,#101d34,#25466a); --ok:#83e1bd; --warn:#ffb191; --blue:#93c6ff;
+  }
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd {margin:0}
+.wrap {width:min(92%,980px); margin:auto}
+header {background:var(--sky); padding:1.7rem 0 3.5rem}
+.row {display:flex; flex-wrap:wrap; gap:.5rem; justify-content:space-between; align-items:center}
+.brand,h1,h2,h3 {letter-spacing:-.04em; line-height:1.2}
+.brand,h2 {font-size:1.5rem}
+.brand span,.fail {color:var(--warn)}
+.pass {color:var(--ok)}
+h1 {font-size:clamp(2rem,6vw,3.5rem); margin:1.4rem 0 .6rem}
+a {color:var(--blue)}
+header p {max-width:65ch}
+main.wrap {margin-top:-1.65rem; padding-bottom:1rem}
+section,#status:not([hidden]) {background:var(--panel); padding:clamp(1rem,3vw,2rem); border:1px solid var(--line); border-radius:18px; margin-bottom:1.25rem}
+section p,dt,thead,small {color:var(--muted); font-size:.925rem}
+section p {margin-top:.55rem; max-width:80ch}
+.pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem; margin-top:1.5rem}
+.pair > div:first-child {--series:var(--blue)}
+.pair > div:last-child {--series:var(--ok)}
+h3,.score,circle {color:var(--series)}
+.score {font-size:clamp(2rem,5vw,3rem); letter-spacing:-.04em; font-weight:650}
+#delta {font-weight:650; margin-top:1rem}
+#summary {margin-top:1rem}
+dl {display:flex; flex-wrap:wrap; gap:.8rem 2rem; margin-top:1rem}
+dd {font-size:1.2rem; font-weight:650}
+table {border-collapse:collapse; width:100%; font-size:clamp(.8125rem,2vw,.95rem); margin-top:.75rem}
+th,td {text-align:right; padding:.6rem .15rem; border-bottom:1px solid var(--line)}
+th:first-child {text-align:left; padding-left:0}
+thead th {font-weight:500; font-size:inherit}
+svg {display:block; width:100%; max-width:23rem; margin:.65rem auto; color:var(--muted); font-size:14px}
+line {stroke:var(--line)}
+.diagonal {stroke:currentColor; stroke-width:1.8; stroke-dasharray:5 5}
+text,circle {fill:currentColor}
+circle {stroke:var(--panel); stroke-width:2}
+#gates {margin:1rem 0 0}
+#gates div {padding:.55rem 0; border-top:1px solid var(--line)}
+#gates span,small {overflow-wrap:anywhere}
+.skip {position:absolute; left:.5rem; top:.5rem; padding:.5rem; background:var(--panel); color:var(--ink)}
+.skip:not(:focus) {clip-path:inset(100%)}
+:focus-visible {outline:2px solid currentColor; outline-offset:2px}
+@media(max-width:46rem) {
+  .pair {grid-template-columns:1fr; gap:1.5rem}
+  #scores {grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem}
+  #scores h3 {font-size:1rem}
+  #scores small {font-size:.8rem}
+  thead th {overflow-wrap:anywhere; font-size:.8125rem}
+  #dates table {table-layout:fixed}
+  #dates th:first-child {width:12%}
+  #dates th:nth-child(2) {width:17%}
+}
+@media(forced-colors:active) {line,circle {stroke:CanvasText} circle {fill:CanvasText}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to results</a>
+<header><div class="wrap">
+  <div class="row"><strong class="brand">ato<span>5</span></strong><b>Swiss 40 · December 2026</b></div>
+  <h1>Winterthur → Zürich HB</h1>
+  <p>After a five-minute snooze, could a commuter still reach the destination within 45 minutes of the original start?</p>
+  <p><strong>Offline research only.</strong> These archived journeys are not live forecasts. Do not use this report to set an alarm or plan a trip.</p>
+</div></header>
+<main id="main" class="wrap">
+  <p id="status" role="status">Loading archived results…</p>
+  <div id="report" hidden>
+    <section aria-labelledby="comparison">
+      <h2 id="comparison">Brier score</h2>
+      <p>Lower is better. This is the average squared difference between the predicted probability and the actual outcome (1 for feasible, 0 otherwise).</p>
+      <div class="pair" id="scores"></div>
+      <div id="delta"></div>
+      <p><strong>Decision: keep offline.</strong> Logistic regression scored better on all three test dates, but its probability estimates missed the calibration target. Three mornings are not enough for travel advice.</p>
+      <p id="summary"></p>
+      <div id="threshold"></div>
+      <p>Late share counts infeasible journeys among predictions of at least 90%. A dash means there were no qualifying predictions or no data.</p>
+    </section>
+    <section aria-labelledby="reliability">
+      <h2 id="reliability">Reliability</h2>
+      <p>Each dot represents a nonempty probability bin. On the dashed line, predicted and observed shares match. Below it, the model was too optimistic.</p>
+      <div class="pair" id="charts"></div>
+      <p>Expected calibration error (ECE) averages the absolute gaps between predictions and observed shares, weighted by the number of cases in each bin.</p>
+    </section>
+    <section aria-labelledby="service">
+      <h2 id="service">Brier score by service date</h2>
+      <p>Both models use the same known outcomes. Cases where missing or uncertain train records could change the answer are excluded.</p>
+      <div id="dates"></div>
+    </section>
+    <section aria-labelledby="criteria">
+      <h2 id="criteria">Research checks</h2>
+      <p id="limit"></p>
+      <div id="gates"></div>
+    </section>
+    <section aria-labelledby="design">
+      <h2 id="design">Study design</h2>
+      <p>Planned starts run from 07:00 to 08:54. The 40 minutes after snoozing include 10 minutes to the station and 5 minutes after arrival. Archived records establish whether a direct train could have worked, not whether anyone took it.</p>
+      <dl id="split"></dl>
+      <p>The baseline uses historical weekday rates in half-hour intervals. The logistic model uses timetable slack, wait time, train count and time of morning. Neither model sees actual train movements on the test date.</p>
+      <p id="calibration"></p>
+      <p>Training excluded 62 uncertain cases on 14 December. A missing ride could change a negative answer, so only witnessed successes survived on that day. This may bias the models toward optimism.</p>
+    </section>
+  </div>
+  <p>Sources: SBB · opentransportdata.swiss · GTFS 10 Dec 2026 and IST daily records. <a href="/">Return to the simulator</a></p>
+</main>
+<script type="application/json" id="snapshot-data">REPORT_SNAPSHOT_JSON</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const models = ['weekday-rate-v1','on-time-logit-v1'];
+const names = ['Weekday rate','Logistic'];
+const pct = n => n == null ? '—' : `${(100*n).toFixed(1)}%`;
+const score = n => n == null ? '—' : n.toFixed(4);
+function add(parent, tag, text = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function table(parent, label, columns, rows) {
+  const grid = add(parent,'table');
+  grid.setAttribute('aria-label',label);
+  const header = add(add(grid,'thead'),'tr');
+  for (const column of columns) add(header,'th',column).scope = 'col';
+  const body = add(grid,'tbody');
+  for (const [name,...values] of rows) {
+    const row = add(body,'tr');
+    add(row,'th',name).scope = 'row';
+    for (const value of values) add(row,'td',value);
+  }
+}
+function plot(parent, bins) {
+  // The adjacent table supplies the exact plotted values and empty bins.
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 356 336');
+  svg.setAttribute('aria-hidden','true');
+  parent.append(svg);
+  function draw(tag, attributes, text = '') {
+    const element = document.createElementNS(ns,tag);
+    for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+    element.textContent = text;
+    svg.append(element);
+  }
+  const x = n => 68 + 260*n;
+  const y = n => 280 - 260*n;
+  for (let i = 0; i <= 5; i++) {
+    const tick = `${20*i}%`;
+    draw('line',{x1:x(0),x2:x(1),y1:y(i/5),y2:y(i/5)});
+    draw('line',{x1:x(i/5),x2:x(i/5),y1:y(0),y2:y(1)});
+    draw('text',{x:x(i/5),y:302,'text-anchor':'middle'},tick);
+    draw('text',{x:59,y:y(i/5)+5,'text-anchor':'end'},tick);
+  }
+  draw('text',{x:198,y:328,'text-anchor':'middle'},'Mean predicted probability');
+  draw('text',{transform:'translate(14 150) rotate(-90)','text-anchor':'middle'},'Observed feasible share');
+  draw('line',{x1:x(0),x2:x(1),y1:y(0),y2:y(1),class:'diagonal'});
+  for (const bin of bins) {
+    if (bin.n) draw('circle',{cx:x(bin.mean),cy:y(bin.rate),r:7});
+  }
+}
+function render({results,days,counts,gates,calibrated}) {
+  const metrics = models.map(key => results[key]);
+  const [base,logit] = metrics;
+  const dates = Object.keys(days).sort();
+  if (!dates.length || !Object.keys(gates).length || typeof calibrated !== 'boolean' ||
+      ![counts.train,counts.calibrate,counts.test].every(Number.isInteger)) throw new Error('Incomplete study');
+  metrics.forEach((m,i) => {
+    if (m.bins.length !== 5 || m.bins.reduce((sum,b) => sum+b.n,0) !== m.known) throw new Error('Incomplete bins');
+    const result = add(byId('scores'),'div');
+    add(result,'h3',names[i]);
+    add(result,'div',score(m.brier)).className = 'score';
+    add(result,'small',models[i]);
+    const chart = add(byId('charts'),'div');
+    add(chart,'h3',`${names[i]} · ECE ${m.ece == null ? '—' : (100*m.ece).toFixed(2)+'%'}`);
+    plot(chart,m.bins);
+    table(chart,`${names[i]} reliability bins`,['Bin','Cases','Predicted','Observed'],
+      m.bins.map((b,j) => [`${20*j}–${20*(j+1)}%`,b.n,pct(b.mean),pct(b.rate)]));
+  });
+  if (base.brier != null && logit.brier != null) {
+    const difference = logit.brier - base.brier;
+    byId('delta').textContent = `Logistic minus weekday rate: ${difference > 0 ? '+' : ''}${score(difference)}`;
+  }
+  byId('summary').textContent = `${base.known} of ${base.total} test cases labelled (${pct(base.total ? base.known/base.total : null)}). A journey was feasible in ${base.positive} of the labelled cases.`;
+  table(byId('threshold'),'Fixed threshold performance',['Model','At least 90%','Late','Late share'],
+    metrics.map((m,i) => [names[i],m.recommended,m.late,pct(m.recommended ? m.late/m.recommended : null)]));
+  table(byId('dates'),'December 2026 test dates',['Dec','Known','Excluded','Weekday rate','Logistic'],dates.map(date => {
+    const [a,b] = models.map(key => days[date][key]);
+    return [date.slice(-2),a.known,a.total-a.known,score(a.brier),score(b.brier)];
+  }));
+  byId('limit').textContent = `This study covers ${dates.length} test dates. The protocol requires at least 20 independent service dates. Nearby starts can share a train, so more cases do not substitute for more dates.`;
+  for (const [key,pass] of Object.entries(gates)) {
+    const row = add(byId('gates'),'div');
+    row.className = 'row';
+    const label = key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]/g,' ');
+    add(row,'span',label.charAt(0).toUpperCase()+label.slice(1));
+    add(row,'b',pass ? 'Met' : 'Not met').className = pass ? 'pass' : 'fail';
+  }
+  for (const [label,count] of [['Train · 14–16 Dec',counts.train],['Calibrate · 18 Dec',counts.calibrate],['Test · 21, 22, 24 Dec',counts.test]]) {
+    const group = add(byId('split'),'div');
+    add(group,'dt',label);
+    add(group,'dd',`${count} cases`);
+  }
+  byId('calibration').textContent = calibrated ? 'A separate sigmoid fit on the calibration date adjusted the logistic probabilities.' : 'The logistic model used unadjusted probabilities. The calibration date lacked examples of both outcomes.';
+}
+function load() {
+  try {
+    render(JSON.parse(byId('snapshot-data').textContent));
+    byId('status').hidden = true;
+    byId('report').hidden = false;
+  } catch {
+    byId('status').textContent = 'The saved report could not be displayed. Please reload the page.';
+  }
+}
+load();
+</script>
+</body>
+</html>

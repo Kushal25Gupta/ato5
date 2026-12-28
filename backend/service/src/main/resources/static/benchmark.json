@@ -1,0 +1,15 @@
+{
+  "label": "NYC scheduled · 4–8 Jan 2027 · Single host",
+  "observations": 2400,
+  "serialMs": [167.658950, 160.692789, 158.973258, 153.373949, 151.349719],
+  "parallelMs": [79.093839, 81.572060, 92.733959, 87.409380, 82.780751],
+  "brokerMs": [882, 819, 827, 801, 781],
+  "peakMiB": 373,
+  "lagBefore": 10,
+  "lagAfter": 0,
+  "recoveryMs": 838,
+  "errors": 4,
+  "duplicates": 0,
+  "verified": true,
+  "inputDigest": "409e999f64006731a17a691228def7410e569ed415bb16b93093a076ad06672b"
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fff4d5" />
+    <meta
+      name="description"
+      content="Compare departure times, see which trains you can catch and discover how much a five-minute snooze costs."
+    />
+    <script>
+      // Resolve before first paint, even when storage is unavailable.
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem("ato5.theme");
+        } catch {}
+        const root = document.documentElement;
+        if (theme === "dark" || theme === "light") root.dataset.manual = "true";
+        else
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        root.dataset.theme = theme;
+        if (theme === "dark")
+          document.querySelector('meta[name="theme-color"]').content =
+            "#101d34";
+      })();
+    </script>
+    <title>ato5 · Five More Minutes</title>
+    <link rel="icon" href="/clock.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

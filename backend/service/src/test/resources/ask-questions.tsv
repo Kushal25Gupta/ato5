@@ -1,0 +1,51 @@
+question	tool	city	origin	destination	time	minutes	index
+I live near Port Washington and need to reach Times Square by 9:30. How late can I sleep?	latest_departure	nyc	LI:171	NYC:TimesSquare	09:30	-	77
+Can I make it by 8:00?	latest_departure	nyc	LI:171	NYC:TimesSquare	08:00	-	-
+Get there by 8:02 AM please	latest_departure	nyc	LI:171	NYC:TimesSquare	08:02	-	3
+If I have to arrive by 08:17, when do I leave?	latest_departure	nyc	LI:171	NYC:TimesSquare	08:17	-	3
+My deadline is 08:18.	latest_departure	nyc	LI:171	NYC:TimesSquare	08:18	-	8
+When should I leave to arrive by 8:30?	latest_departure	nyc	LI:171	NYC:TimesSquare	08:30	-	8
+How late can I leave for arrival by 9:00 am?	latest_departure	nyc	LI:171	NYC:TimesSquare	09:00	-	42
+Please arrive at 09:15.	latest_departure	nyc	LI:171	NYC:TimesSquare	09:15	-	42
+I need to get there by 9:19AM.	latest_departure	nyc	LI:171	NYC:TimesSquare	09:19	-	63
+Arrival no later than 9:20	latest_departure	nyc	LI:171	NYC:TimesSquare	09:20	-	77
+Can I be there by 10:00 AM?	latest_departure	nyc	LI:171	NYC:TimesSquare	10:00	-	82
+Port Washington to Times Square by 10:30?	latest_departure	nyc	LI:171	NYC:TimesSquare	10:30	-	117
+What's my last departure for a deadline of 11:00?	latest_departure	nyc	LI:171	NYC:TimesSquare	11:00	-	119
+Can I get there by 12:00 pm?	latest_departure	nyc	LI:171	NYC:TimesSquare	12:00	-	119
+Port Washington → Penn Station by 08:00	latest_departure	nyc	LI:171	LI:237	08:00	-	3
+Get me from Port Washington to Penn Station by 8:30am	latest_departure	nyc	LI:171	LI:237	08:30	-	8
+from PORT WASHINGTON to PENN STATION by 9:00?	latest_departure	nyc	LI:171	LI:237	09:00	-	42
+Port Washington to Penn Station, deadline 9:15.	latest_departure	nyc	LI:171	LI:237	09:15	-	77
+From Port Washington can I reach Penn Station by 10:00?	latest_departure	nyc	LI:171	LI:237	10:00	-	117
+Jamaica to Times Square by 8:00?	latest_departure	nyc	LI:102	NYC:TimesSquare	08:00	-	17
+I live near Jamaica. Times Square by 08:30.	latest_departure	nyc	LI:102	NYC:TimesSquare	08:30	-	42
+Leaving Jamaica for Times Square — arrive no later than 9:00.	latest_departure	nyc	LI:102	NYC:TimesSquare	09:00	-	78
+Latest from Jamaica to Times Square by 9:15?	latest_departure	nyc	LI:102	NYC:TimesSquare	09:15	-	87
+Jamaica → Times Square. How late for a 09:30 deadline?	latest_departure	nyc	LI:102	NYC:TimesSquare	09:30	-	108
+Jamaica to Penn Station by 08:00	latest_departure	nyc	LI:102	LI:237	08:00	-	22
+Jamaica, Penn Station, arrive at 8:30.	latest_departure	nyc	LI:102	LI:237	08:30	-	53
+How late can I leave Jamaica to reach Penn Station by 9:00?	latest_departure	nyc	LI:102	LI:237	09:00	-	84
+From Jamaica to Penn Station by 09:30am, please.	latest_departure	nyc	LI:102	LI:237	09:30	-	116
+Maple Street to Harbor Point by 8:51?	latest_departure	demo	A	D	08:51	-	-
+Maple Street → Harbor Point by 8:52.	latest_departure	demo	A	D	08:52	-	5
+Maple Street to Harbor Point: can I arrive by 9:13?	latest_departure	demo	A	D	09:13	-	11
+What's the biggest cliff?	biggest_cliff	nyc	LI:171	NYC:TimesSquare	-	-	117
+Which is the worst minute on this route?	biggest_cliff	nyc	LI:171	NYC:TimesSquare	-	-	117
+Costliest minute from Jamaica to Times Square?	biggest_cliff	nyc	LI:102	NYC:TimesSquare	-	-	17
+Biggest jump, Jamaica to Penn Station	biggest_cliff	nyc	LI:102	LI:237	-	-	59
+Most expensive minute — Port Washington to Penn Station?	biggest_cliff	nyc	LI:171	LI:237	-	-	42
+Show me the cliff from Maple Street to Harbor Point.	biggest_cliff	demo	A	D	-	-	5
+What if the 8:32 is 7 minutes late?	delay_train	nyc	LI:171	NYC:TimesSquare	08:32	7	-
+Delay the 07:13 train by 5 min.	delay_train	nyc	LI:171	NYC:TimesSquare	07:13	5	-
+What happens if the 8:27 AM train runs 3 mins late?	delay_train	nyc	LI:171	NYC:TimesSquare	08:27	3	-
+If the 9:07 runs 1 minute behind?	delay_train	nyc	LI:171	NYC:TimesSquare	09:07	1	-
+Maple Street to Harbor Point: delay the 8:25 by 7 minutes.	delay_train	demo	A	D	08:25	7	-
+When should I leave?	clarify	-	-	-	-	-	-
+Can I arrive by 9:30 or 10:00?	clarify	-	-	-	-	-	-
+What if the 08:32 is 300 minutes late?	clarify	-	-	-	-	-	-
+Find a route from Atlantis to Paris by 9:30	clarify	-	-	-	-	-	-
+What is the weather outside?	clarify	-	-	-	-	-	-
+Arrive by 25:70	clarify	-	-	-	-	-	-
+Can you get me there by 09:30 tomorrow?	clarify	-	-	-	-	-	-
+Book a train for me by 08:30	clarify	-	-	-	-	-	-

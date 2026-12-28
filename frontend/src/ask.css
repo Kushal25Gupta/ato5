@@ -1,0 +1,223 @@
+/* One question at a time. Keep the launcher clear of the controls beneath it. */
+.askLauncher {
+  position: fixed;
+  z-index: 9;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  border: 1px solid var(--rim);
+  padding: 0 17px 0 11px;
+  height: 58px;
+  gap: 7px;
+  border-radius: 36px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    var(--edge),
+    0 5px 24px #1135622e,
+    0 1px 5px #10203920;
+}
+.askLauncher:hover:not(:disabled) {
+  color: var(--blue);
+  box-shadow: 0 6px 24px #11356247;
+}
+.askLauncher svg.askSpark,
+.ask h2 svg.askSpark {
+  width: 32px;
+  height: 32px;
+}
+.askLauncher .askSpark {
+  transition: transform 0.2s;
+}
+.askLauncher:hover .askSpark {
+  transform: rotate(-10deg) scale(1.08);
+}
+body:has(dialog.ask[open]) {
+  overflow: hidden;
+}
+dialog.ask {
+  position: fixed;
+  inset: auto max(16px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) auto;
+  padding: 0;
+  margin: 0;
+  width: min(442px, 100vw - 32px);
+  border-radius: 28px;
+  max-height: calc(100dvh - 36px);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 18px 75px #091e4070,
+    var(--edge);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+dialog.ask::backdrop {
+  background: #0e20394a;
+  backdrop-filter: blur(3px);
+}
+.askBody {
+  padding: 22px;
+  background: linear-gradient(135deg, var(--picked), transparent 160px);
+}
+.ask .spread,
+.askControls,
+.askExamples {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.askControls,
+.askExamples {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.askControls {
+  margin-top: 10px;
+}
+.askBody h2 {
+  font-size: 25px;
+}
+.ask button {
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--blue);
+}
+.ask button:hover:not(:disabled) {
+  color: var(--ink);
+}
+.ask .askClose {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ask #ask-context {
+  display: grid;
+  gap: 2px;
+  margin: 16px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.ask #ask-context b {
+  font-size: 16px;
+  color: var(--ink);
+}
+.ask label {
+  font-size: 14px;
+  font-weight: 550;
+}
+.askExamples {
+  justify-content: start;
+  margin: 12px 0;
+  gap: 6px;
+}
+.askExamples button {
+  text-align: start;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: var(--group);
+  font-size: 13px;
+}
+.askCompose {
+  margin-block: 12px;
+}
+.askCompose input {
+  background: var(--group);
+  color: var(--ink);
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  width: 100%;
+  font-size: 16px;
+}
+.askCompose input[readonly] {
+  border-color: var(--blue);
+}
+.askCompose input::placeholder {
+  color: var(--muted);
+}
+.ask button.askSend {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 24px;
+  color: var(--action-text);
+  background: var(--action);
+}
+.ask button.askSend:hover:not(:disabled) {
+  background: var(--accent);
+  color: #142641;
+}
+.ask #ask-privacy {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ask #ask-error:empty {
+  margin: 0;
+}
+.ask #ask-error {
+  color: var(--warm);
+  font-size: 14px;
+}
+.ask [role="status"]:not(:empty) {
+  margin-top: 15px;
+  font-size: 14px;
+}
+.askResult {
+  display: grid;
+  gap: 7px;
+  background: var(--group);
+  padding: 16px;
+  border-radius: 18px;
+}
+.askResult strong {
+  font: 650 19px/1.35 var(--display);
+  letter-spacing: -0.025em;
+}
+.askResult small {
+  font-size: 12px;
+}
+body:has(.askLauncher) .foot {
+  padding-bottom: 80px;
+}
+@media (max-width: 1470px) {
+  .askLauncher {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+  }
+  .askLauncher span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+@media (max-width: 540px) {
+  .askLauncher {
+    width: 48px;
+    height: 48px;
+    right: 10px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .askLauncher svg.askSpark {
+    width: 29px;
+    height: 29px;
+  }
+  dialog.ask {
+    inset: auto 0 0;
+    max-width: 100vw;
+    width: 100%;
+    max-height: 93dvh;
+    border-radius: 26px 26px 0 0;
+  }
+  .askBody {
+    padding: 18px 16px max(20px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.ask[open] {
+    animation: showSheet 0.2s ease-out;
+  }
+}

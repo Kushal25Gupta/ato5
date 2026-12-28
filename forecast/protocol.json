@@ -1,0 +1,10 @@
+{
+  "version":"swiss-40-v1",
+  "train":["2026-12-14","2026-12-15","2026-12-16"],
+  "calibrate":["2026-12-18"],
+  "test":["2026-12-21","2026-12-22","2026-12-24"],
+  "access":600,"egress":300,"budget":2700,"snooze":300,
+  "start":25200,"samples":115,"threshold":0.9,"bins":5,
+  "C":1.0,"prior":1,"bandMinutes":30,"minimumGroup":20,
+  "minTestDays":20,"minCoverage":0.95,"maxECE":0.05,"maxLate":0.10
+}

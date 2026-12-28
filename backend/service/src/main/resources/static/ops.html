@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ato5 · Run operations</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --ink:#182940; --muted:#53637a; --accent:#fc6933; --line:#dce2e9;
+  --page:#f5f6f8; --panel:white; --sky:linear-gradient(115deg,#fff6df,#ffdcaf);
+  --ok:#156853; --warn:#a23616;
+  font:16px/1.5 'DM Sans Variable',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink); background:var(--page);
+}
+@media(prefers-color-scheme:dark){
+  :root {
+    --ink:#edf4ff; --muted:#afbed5; --accent:#ff935c; --line:#344661;
+    --page:#0d1729; --panel:#17263d; --sky:linear-gradient(115deg,#101d34,#25466a);
+    --ok:#83e1bd; --warn:#ffb191;
+  }
+}
+* {box-sizing:border-box}
+body,h1,h2,p,dl,dd {margin:0}
+header {background:var(--sky); padding:32px 0 54px}
+.wrap {width:min(92%,980px); margin:auto}
+header strong,h1,h2 {font-family:'Space Grotesk Variable',system-ui,sans-serif; letter-spacing:-.045em}
+header strong {font-size:24px}
+span {color:var(--accent)}
+h1 {font-size:clamp(36px,6vw,56px); line-height:1.2; margin-top:16px}
+h2 {font-size:24px}
+section {background:var(--panel); padding:clamp(16px,3vw,32px); border-radius:18px; border:1px solid var(--line); margin-bottom:20px}
+section:first-child {margin-top:-26px}
+p,dt,summary,label {color:var(--muted); font-size:14px}
+.row {display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px}
+#verification {font-weight:700; color:var(--warn)}
+#verification.pass {color:var(--ok)}
+table {border-collapse:collapse; width:100%; margin:18px 0; font-size:clamp(13px,2vw,16px)}
+th,td {text-align:right; border-bottom:1px solid var(--line); padding:11px 0}
+th:first-child {text-align:left}
+thead th {font-weight:500; color:var(--muted)}
+dl {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:16px; margin:20px 0}
+dd {font-weight:650; font-size:21px}
+summary,button {cursor:pointer}
+details p,#message,#loading {margin-top:10px}
+form {display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin:18px 0 8px}
+label {flex:1 1 210px; min-width:0}
+label:first-child {flex-grow:2}
+input,button {border-radius:9px; font:inherit; padding:10px 14px; height:46px}
+input {width:100%; margin-top:5px; border:1px solid var(--line); background:var(--page); color:var(--ink)}
+button {border:none; background:var(--ink); color:var(--panel); font-weight:650}
+button:hover {opacity:.85}
+:focus-visible {outline:3px solid #4788eb; outline-offset:3px}
+progress {width:100%; accent-color:var(--accent); height:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><strong>ato<span>5</span></strong><h1>Run operations<span>.</span></h1></div></header>
+<main class="wrap">
+  <section>
+    <div class="row"><h2>Benchmark snapshot</h2><p id="verification"></p></div>
+    <p id="loading" role="status">Loading measurements…</p>
+    <div id="snapshot" hidden>
+      <p id="caption"></p>
+      <table aria-label="Warm run timings in milliseconds">
+        <thead><tr><th scope="col">Mode</th><th scope="col">Min (ms)</th><th scope="col">Median (ms)</th><th scope="col">Max (ms)</th></tr></thead>
+        <tbody id="timings"></tbody>
+      </table>
+      <details><summary>All timings in run order (ms)</summary><div id="samples"></div></details>
+      <dl id="recovery"></dl>
+      <p id="heap"></p>
+      <p><strong>Why Kafka + PostgreSQL is ~5× slower (819 ms vs 159 ms median):</strong> serial and parallel modes solve routing purely in memory, whereas broker mode durably writes every chunk to PostgreSQL, relays it through Kafka across two workers with fenced lease generations, and commits results atomically. That overhead buys crash recovery with <strong>0 duplicate committed results</strong> when a worker dies mid-batch — which is why single interactive queries stay synchronous in memory and Kafka is reserved strictly for resumable multi-day batch runs. The four failed attempts come from a separate lease and retry drill, not the timing runs.</p>
+      <p><a href="/">Return to the commute simulator</a> · <a href="/forecast.html">View offline ML evaluation</a></p>
+    </div>
+  </section>
+  <section id="operator" hidden>
+    <h2>Inspect a local run</h2>
+    <p>Request a single status update. The token goes only to this local service and is cleared on submission.</p>
+    <form id="lookup" autocomplete="off">
+      <label>Run ID<input id="runId" required pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" title="Enter a UUID" placeholder="Run UUID" spellcheck="false"></label>
+      <label>Bearer token<input id="token" type="password" required autocomplete="off" placeholder="Token only"></label>
+      <button id="submitRun">Check status</button>
+    </form>
+    <p id="message" role="status"></p>
+    <div id="result" hidden>
+      <progress id="progress" aria-label="Processed items"></progress>
+      <dl id="metrics"></dl>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="snapshot-data">REPORT_SNAPSHOT_JSON</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+function add(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+function metrics(id, values) {
+  const list = byId(id);
+  list.replaceChildren();
+  for (const [name, value] of Object.entries(values)) {
+    const pair = add(list, 'div', '');
+    add(pair, 'dt', name);
+    add(pair, 'dd', value);
+  }
+}
+async function read(path, headers = {}) {
+  const response = await fetch(path, {
+    mode:'same-origin', credentials:'omit', redirect:'error', cache:'no-store', headers
+  });
+  if (!response.ok) throw new Error('Request failed');
+  return response.json();
+}
+function valid(n) {return Number.isFinite(n) && n >= 0;}
+function benchmark() {
+  try {
+    const b = JSON.parse(byId('snapshot-data').textContent);
+    const modes = {Serial:b.serialMs, Parallel:b.parallelMs, Broker:b.brokerMs};
+    if (typeof b.label !== 'string' || typeof b.verified !== 'boolean' ||
+        ![b.observations,b.peakMiB,b.lagBefore,b.lagAfter,b.recoveryMs,b.errors,b.duplicates].every(valid) ||
+        !Object.values(modes).every(a => Array.isArray(a) && a.length && a.length === b.serialMs.length && a.every(valid))) {
+      throw new Error('Incomplete measurements');
+    }
+    byId('caption').textContent = `${b.label} · ${b.observations.toLocaleString()} observations · ${b.serialMs.length} warm repeats per mode`;
+    for (const [mode, samples] of Object.entries(modes)) {
+      const sorted = [...samples].sort((a,b) => a-b);
+      const mid = Math.floor(sorted.length / 2);
+      const median = sorted.length % 2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+      const row = add(byId('timings'), 'tr', '');
+      add(row, 'th', mode).scope = 'row';
+      const fmt = v => (Math.round(v * 10) / 10).toLocaleString();
+      for (const value of [sorted[0],median,sorted.at(-1)]) add(row, 'td', fmt(value));
+      add(byId('samples'), 'p', `${mode}: ${samples.map(fmt).join(' · ')}`);
+    }
+    metrics('recovery', {
+      'Broker lag before → after':`${b.lagBefore} → ${b.lagAfter}`,
+      'Recovery time':`${b.recoveryMs} ms`, 'Injected error attempts':b.errors,
+      'Duplicate committed results':b.duplicates
+    });
+    byId('heap').textContent = `Peak sampled JVM heap (broker harness): ${b.peakMiB} MiB`;
+    byId('verification').textContent = b.verified ? 'Verified' : 'Not verified';
+    byId('verification').classList.toggle('pass', b.verified);
+    byId('loading').hidden = true;
+    byId('snapshot').hidden = false;
+  } catch {
+    byId('loading').textContent = 'The saved benchmark could not be displayed. Please reload the page.';
+  }
+}
+benchmark();
+const local = ['http:', 'https:'].includes(location.protocol) && ['127.0.0.1','localhost'].includes(location.hostname);
+if (local) {
+  byId('operator').hidden = false;
+  window.addEventListener('pagehide', () => {byId('token').value = '';});
+  byId('lookup').addEventListener('submit', async event => {
+    event.preventDefault();
+    const token = byId('token').value.trim();
+    byId('token').value = '';
+    byId('result').hidden = true;
+    const message = byId('message');
+    if (!token) {message.textContent = 'Enter a bearer token.'; return;}
+    message.textContent = 'Checking run…';
+    byId('submitRun').disabled = byId('runId').disabled = true;
+    try {
+      const run = await read('/v1/runs/' + encodeURIComponent(byId('runId').value), {Authorization:`Bearer ${token}`});
+      const fields = ['expected','completed','failed','errors','ageSeconds','unpublished','peakMiB','solved','unresolved','free','comparable'];
+      if (typeof run.state !== 'string' || !fields.every(key => valid(run[key]))) throw new Error('Incomplete run');
+      const processed = run.completed + run.failed;
+      message.textContent = `${run.state} · ${processed} of ${run.expected} processed`;
+      byId('progress').max = run.expected || 1;
+      byId('progress').value = processed;
+      metrics('metrics', {
+        Completed:run.completed, Failed:run.failed, Pending:Math.max(0,run.expected-processed),
+        'Unpublished outbox':run.unpublished, 'Processing age':`${run.ageSeconds} s`, Errors:run.errors,
+        'Peak heap':`${run.peakMiB} MiB`, Solved:run.solved, Unresolved:run.unresolved, Free:run.free, Comparable:run.comparable
+      });
+      byId('result').hidden = false;
+    } catch {
+      message.textContent = 'Status unavailable. Check the run ID, token and local service.';
+    } finally {
+      byId('submitRun').disabled = byId('runId').disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>

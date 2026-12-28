@@ -1,0 +1,213 @@
+/* Keep the result above the moving diagram: on a phone the track can be a
+   full screen high. The same two boarding rows stay put during the replay. */
+.raceCard .raceHead {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.raceCard .raceHead h2 {
+  text-wrap: balance;
+}
+.raceCard :is(.raceCorridor, .raceSub) {
+  margin: 0;
+}
+.raceCard .raceCorridor {
+  gap: 2px 12px;
+}
+.raceCard .raceStage {
+  padding: 0;
+}
+.raceCard .raceFreezeBanner {
+  margin: 0;
+  border-radius: 0;
+  gap: 10px 24px;
+  padding: 14px 20px;
+}
+.raceCard .raceFreezeMetric {
+  align-items: center;
+  gap: 5px 12px;
+}
+.raceCard .raceFreezeMetric strong {
+  min-width: 3.55em;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  color: #fff;
+  letter-spacing: -0.055em;
+}
+.raceCard .isFrozen .raceFreezeMetric strong {
+  color: #ffab7c;
+}
+.raceCard .raceFreezeMetric span {
+  max-width: 15ch;
+  text-wrap: balance;
+  line-height: 1.25;
+  font-size: 0.875rem;
+}
+.raceCard .raceFreezeStory {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.raceFreezeStory p {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.raceFreezeStory strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.raceFreezeStory p::before {
+  content: "";
+  flex: 0 0 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7ee3bd;
+}
+.raceFreezeStory p + p::before {
+  background: #ffab7c;
+}
+.raceCard .raceSvg {
+  max-width: 960px;
+  min-height: 0;
+  margin: auto;
+}
+.raceCard .raceSvgVertical {
+  max-width: 360px;
+}
+.raceCard .raceStationLabel {
+  font-size: 15px;
+}
+.raceCard .raceMobileLabel {
+  font-size: 16px;
+}
+.raceCard .raceDotGroup:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  opacity: 1;
+}
+.raceCard .raceBar {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(9rem, 1fr);
+  gap: 6px 12px;
+}
+.raceCard .raceBar button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.raceCard .raceClock {
+  padding: 4px 12px;
+  text-align: center;
+}
+.raceCard .raceScrub {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+}
+.raceCard .raceCounts {
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 6px 18px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1000px) {
+  .raceCard .raceBar {
+    grid-template-columns: 1fr auto auto;
+  }
+  .raceCard .raceScrub {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 671px) and (max-width: 900px) {
+  .raceCard .raceStationLabel {
+    font-size: 20px;
+  }
+}
+@media (max-width: 780px) {
+  .raceCard .raceBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .raceCard .raceButtons {
+    grid-column: 1 / -1;
+    gap: 6px;
+  }
+  .raceCard .raceButtons button {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+    gap: 4px;
+  }
+}
+@media (max-width: 670px) {
+  body:has(.raceHero) .head {
+    height: auto;
+    padding-bottom: 66px;
+  }
+  body:has(.raceHero) .head nav {
+    height: 58px;
+  }
+  body:has(.raceHero) header .sky {
+    mask-image: linear-gradient(to top, #000 14%, transparent 48%);
+  }
+  main:has(.raceHero) .viewNav {
+    margin-bottom: 10px;
+    padding: 4px;
+    gap: 3px;
+  }
+  .raceCard.raceHero {
+    padding: 12px;
+  }
+  .raceCard .raceStage {
+    margin: 10px 0;
+  }
+  .raceCard .raceFreezeBanner {
+    gap: 10px;
+    padding: 12px;
+  }
+  .raceCard .raceFreezeMetric {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .raceCard .raceFreezeMetric strong {
+    font-size: clamp(1.875rem, 9vw, 2.5rem);
+  }
+  .raceCard .raceFreezeMetric span {
+    flex: 1 1 8ch;
+    font-size: 0.8125rem;
+  }
+  .raceCard .raceFreezeStory,
+  .raceCard .raceSub {
+    font-size: 0.8125rem;
+  }
+  .raceCard .raceCounts {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-around;
+  }
+}
+@media (max-width: 390px) {
+  .raceCard .raceButtons svg {
+    display: none;
+  }
+  .raceCard .raceClock {
+    min-width: 0;
+    padding-inline: 2px;
+  }
+  .raceCard .raceClock strong {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raceCard :is(.raceStage, .raceDotGroup) {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .raceCard :is(.raceFreezeBanner, button) {
+    border: 1px solid CanvasText;
+  }
+  .raceCard .raceTrack {
+    stroke: CanvasText;
+  }
+}

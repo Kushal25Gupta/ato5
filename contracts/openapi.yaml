@@ -1,0 +1,676 @@
+openapi: 3.1.0
+info:
+  title: ato5 scheduled simulation API
+  version: 0.13.0
+  description: Pinned experiments and optional dated journey estimates. Simulation timestamps include city offsets. Replay times are local Zürich wall times. Durations are seconds unless a field names minutes.
+paths:
+  /health/live:
+    get:
+      summary: Check service liveness
+      responses:
+        '200': {$ref: '#/components/responses/Health'}
+  /health/ready:
+    get:
+      summary: Check service readiness
+      responses:
+        '200': {$ref: '#/components/responses/Health'}
+        '503': {$ref: '#/components/responses/Health'}
+  /v1/swiss-40:
+    get:
+      summary: Optional approved direct Winterthur to Zürich HB study probabilities
+      description: Defaults to disabled with no probabilities. If approved, index 0–114 covers 07:00–08:54 local original starts with a five-minute snooze and 45-minute arrival budget. Not the Paradeplatz tram journey.
+      responses:
+        '200':
+          description: Swiss model availability and optionally 115 estimates
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, date, probabilities]
+                properties:
+                  enabled: {type: boolean}
+                  date: {type: [string, 'null'], format: date}
+                  probabilities: {type: array, maxItems: 115, items: {type: number, minimum: 0, maximum: 1}}
+  /v1/ask/live:
+    get:
+      summary: Check Gemini Live transcription availability without contacting a model
+      description: A same-origin WebSocket upgrade on the same path accepts one user-initiated voice turn. After ready send signed 16-bit mono 16 kHz little-endian PCM (up to 8192 bytes per message, 30 s total) then a JSON finish event. Server messages are ready, partial, transcript or error. No alarms are written.
+      responses:
+        '200':
+          description: Server configuration only, not an upstream health check
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, mode]
+                properties:
+                  enabled: {type: boolean}
+                  mode: {enum: [local, api-key, vertex-adc]}
+        '101': {description: Same-origin voice stream opened}
+        '403': {description: Invalid WebSocket origin or request}
+        '404': {description: Voice disabled}
+        '503': {description: WebSocket unavailable}
+  /v1/world/status:
+    get:
+      summary: Report whether worldwide Transitous lookups are enabled and remaining 24-hour budget
+      responses:
+        '200':
+          description: Server configuration only, no upstream request
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, sourcesUrl, dailyRemainingBudget, hasOsrm]
+                properties:
+                  enabled: {type: boolean}
+                  sourcesUrl: {type: string, format: uri}
+                  dailyRemainingBudget: {type: integer}
+                  hasOsrm: {type: boolean}
+  /v1/world/places:
+    get:
+      summary: Search any city, town, station, or address via Transitous geocoding
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: {type: string, minLength: 2, maxLength: 140}
+        - name: lang
+          in: query
+          required: false
+          schema: {type: string, default: en}
+      responses:
+        '200':
+          description: Matching places and transit stops with coordinates and IANA time zones
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/world/simulate:
+    post:
+      summary: Fetch open bus and train schedules for any coordinates via Transitous, compute cliffs, wake-up time, and Rescue me road comparison
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [originLat, originLon, destinationLat, destinationLon, zone]
+              if: {required: [when], properties: {when: {const: date}}}
+              then: {required: [date], properties: {date: {type: string, format: date}}}
+              properties:
+                originLat: {type: number}
+                originLon: {type: number}
+                originLabel: {type: [string, 'null']}
+                destinationLat: {type: number}
+                destinationLon: {type: number}
+                destinationLabel: {type: [string, 'null']}
+                zone: {type: string, description: Origin IANA time zone. Fixed numeric offsets are not accepted.}
+                when: {enum: [now, tomorrow, date], default: tomorrow}
+                date: {type: [string, 'null'], format: date}
+                startTime: {type: [string, 'null']}
+                windowMinutes: {type: [integer, 'null'], minimum: 30, maximum: 120}
+                deadline: {type: [string, 'null']}
+                prepMinutes: {type: [integer, 'null'], minimum: 1, maximum: 240}
+                bufferMinutes: {type: [integer, 'null'], minimum: 0, maximum: 120}
+                cabMinutesOverride: {type: [integer, 'null'], minimum: 1, maximum: 360}
+      responses:
+        '200':
+          description: Journey options, not an exhaustive timetable. Wake previews require TIMETABLE coverage and a reachable deadline. POOR and NO_SERVICE return no usable samples or comparison.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [city, receipt, quality, wake, road, rescue, fetchedAt, cached]
+                properties:
+                  city: {$ref: '#/components/schemas/City'}
+                  receipt: {$ref: '#/components/schemas/Receipt'}
+                  quality:
+                    type: object
+                    required: [verdict, warnings]
+                    properties:
+                      verdict: {enum: [TIMETABLE, LIMITED, POOR, NO_SERVICE]}
+                      warnings: {type: array, items: {type: string}}
+                  wake:
+                    type: object
+                    properties:
+                      wakeUp: {type: [string, 'null'], format: date-time}
+                      latestSafeIndex: {type: [integer, 'null'], description: Latest tested start meeting the deadline; not a guarantee.}
+                      meetsDeadline: {type: boolean}
+                  road: {type: object}
+                  rescue: {type: [object, 'null']}
+                  fetchedAt: {type: string, format: date-time}
+                  cached: {type: boolean}
+        '400': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/daily:
+    post:
+      summary: Compare up to 120 dated starts from an LIRR station to Penn Station or Times Square
+      description: Times are local to New York. Now starts at the next minute and can include fresh LIRR updates. Tomorrow starts at 07:00 and is schedule only. Connections stop before local midnight. No alarm side effects.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [when, route]
+              properties:
+                when: {enum: [now, tomorrow]}
+                route: {$ref: '#/components/schemas/AskRoute'}
+      responses:
+        '200':
+          description: Schedule and update evidence at calculation time
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receipt, city, status, calculatedAt, scheduleFetchedAt, feedTimestamp, updatedTrips, cancelledTrips, ignoredUpdates, matchedStarts]
+                properties:
+                  receipt: {$ref: '#/components/schemas/Receipt'}
+                  city: {$ref: '#/components/schemas/City'}
+                  status: {enum: [PARTIAL, OFFLINE, STALE, FUTURE, UNAVAILABLE, NO_MATCH, NOT_TODAY]}
+                  calculatedAt: {type: string, format: date-time}
+                  scheduleFetchedAt: {type: [string, 'null'], format: date-time}
+                  feedTimestamp: {type: [string, 'null'], format: date-time}
+                  updatedTrips: {type: integer}
+                  cancelledTrips: {type: integer}
+                  ignoredUpdates: {type: integer}
+                  matchedStarts: {type: array, items: {type: integer}, description: Zero-based home departures using a train with at least one update. Not stop-level confirmation.}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/daily/ask:
+    post:
+      summary: Ask about the selected daily route and day only, without hypothetical delays
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [when, route, question]
+              properties:
+                when: {enum: [now, tomorrow]}
+                route: {$ref: '#/components/schemas/AskRoute'}
+                question: {type: string, minLength: 1, maxLength: 320}
+      responses:
+        '200':
+          description: Timetable-based answer, never an alarm confirmation
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AskAnswer'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/ask:
+    get:
+      summary: Identify the configured question provider, not credential health
+      responses:
+        '200':
+          description: No credentials or model calls
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [provider]
+                properties:
+                  provider: {enum: [local, api-key, vertex-adc]}
+    post:
+      summary: Ask for an inclusive arrival deadline, one service delay, or the largest cliff
+      description: Built-in timetables only. Remote modes send the question and selected public route to Gemini. The server chooses authentication. No messages are persisted by the simulator. Results are bounded to the listed departure window, not real-time predictions or wake-up times.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [question, route]
+              properties:
+                question: {type: string, minLength: 1, maxLength: 320}
+                route: {$ref: '#/components/schemas/AskRoute'}
+      responses:
+        '200':
+          description: Verified sentence, source and reproducible simulator inputs
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AskAnswer'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/coverage:
+    get:
+      summary: List coverage and limitations, including unavailable cities
+      responses:
+        '200':
+          description: Coverage is informational. Use /v1/cities for selectable presets.
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Coverage'}}
+  /v1/replay:
+    get:
+      summary: Replay direct Winterthur to Zürich HB trains for 23 December 2026
+      description: Optimistic earliest arrival with hindsight among observed direct trains, not live or a prediction. No tram. Fixed walks of 10 minutes before and 5 minutes after rail travel. Home departures 07:00–08:59, cutoff 13:00 Europe/Zurich. Independent of the January simulation.
+      responses:
+        '200':
+          description: Archive evidence and ordered minute samples. UNAVAILABLE has no samples. Missing observations do not imply no service.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Replay'}
+        '404':
+          description: No local replay archive
+  /v1/cities:
+    get:
+      summary: List available dated presets and their allowed endpoints
+      responses:
+        '200':
+          description: The fictional network is always present. Other presets depend on local files.
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/City'}}
+  /v1/stops:
+    get:
+      summary: Search supported endpoint names within a city
+      parameters:
+        - {name: city, in: query, required: true, schema: {type: string}}
+        - {name: q, in: query, schema: {type: string, default: ''}}
+      responses:
+        '200':
+          description: Stops filtered by case-insensitive name fragment
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Station'}}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/runs:
+    post:
+      summary: Queue the local five-day scheduled NYC workload
+      security: [{operator: []}]
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, pattern: '^[A-Za-z0-9._-]{1,80}$'}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [workload]
+              properties:
+                workload: {const: nyc-week-v1}
+      responses:
+        '202':
+          description: Queued or existing run. Separate local relay and workers required.
+          headers:
+            Location: {schema: {type: string}}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: string, format: uuid}
+                  digest: {type: string}
+        '400': {description: Missing key or malformed request}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/runs/{id}:
+    get:
+      summary: Inspect committed batch progress, results and chunk fingerprints
+      security: [{operator: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Committed totals only. INCOMPLETE is not a successful result.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state: {enum: [QUEUED, RUNNING, SUCCEEDED, INCOMPLETE]}
+                  id: {type: string, format: uuid}
+                  digest: {type: string}
+                  expected: {type: integer, minimum: 0}
+                  completed: {type: integer, minimum: 0}
+                  failed: {type: integer, minimum: 0}
+                  errors: {type: integer, minimum: 0}
+                  ageSeconds: {type: integer, minimum: 0}
+                  unpublished: {type: integer, minimum: 0}
+                  peakMiB: {type: integer, minimum: 0}
+                  solved: {type: integer, minimum: 0}
+                  unresolved: {type: integer, minimum: 0}
+                  free: {type: integer, minimum: 0}
+                  comparable: {type: integer, minimum: 0}
+                  chunks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: {type: string}
+                        digest: {type: [string, 'null']}
+                        attempt: {type: integer}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/butterfly/discover:
+    post:
+      summary: Surface the strongest positive-saving single-train delay for a corridor
+      description: Scans up to 12 distinct services used in the baseline corridor at +5 and +7 min delays without modifying the baseline snapshot or triggering alarms.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Request'}
+      responses:
+        '200':
+          description: Highest net-saving single-trip delay receipt for this corridor.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ButterflyReceipt'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/butterfly:
+    post:
+      summary: Delay one trip from a chosen stop and compare paired departure profiles
+      description: Clones one pinned timetable logically, shifts one dated trip from a chosen stop onward, and compares matched finite departures without mutating the baseline or touching alarms.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ButterflyRequest'}
+            example: {city: demo, origin: A, destination: D, tripId: G1, delaySeconds: 420}
+      responses:
+        '200':
+          description: Paired baseline vs delayed outcomes, separate gained/lost sums, transfer diffs and distinct scenario key.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ButterflyReceipt'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /v1/simulations:
+    post:
+      summary: Compare successive departures using one timetable and cutoff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Request'}
+            example: {city: demo, origin: A, destination: D, baseline: 0, transferSeconds: 180}
+      responses:
+        '200':
+          description: Ordered samples, itineraries and comparison counts. Unavailable journeys are results, not zero penalties.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Receipt'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    operator: {type: http, scheme: bearer, description: Optional loopback-only single-operator lab}
+  responses:
+    Health:
+      description: Health probe result
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status: {type: string}
+    Error:
+      description: Invalid payload, unknown resource, invalid assumptions, concurrency limit, or missing feed
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [reason, message, requestId]
+            properties:
+              reason: {type: string}
+              message: {type: string}
+              requestId: {type: string, format: uuid}
+  schemas:
+    AskRoute:
+      type: object
+      additionalProperties: false
+      required: [city, origin, destination]
+      properties:
+        city: {enum: [nyc, demo, delhi, tokyo, zurich]}
+        origin: {type: string}
+        destination: {type: string}
+        accessSeconds: {type: integer, minimum: 0, maximum: 3600}
+        egressSeconds: {type: integer, minimum: 0, maximum: 3600}
+        transferSeconds: {type: integer, minimum: 0, maximum: 3600}
+    AskAnswer:
+      type: object
+      required: [answer, source, tool, route, date, mode, zone, from, to, windowStart, windowEnd, index, departure, arrival, delay]
+      properties:
+        answer: {type: string}
+        source: {enum: [local, gemini, engine-fallback]}
+        tool: {enum: [latest_departure, delay_train, biggest_cliff]}
+        route: {$ref: '#/components/schemas/AskRoute'}
+        date: {type: string, format: date}
+        mode: {enum: [fictional, scheduled]}
+        zone: {type: string}
+        from: {type: string}
+        to: {type: string}
+        windowStart: {type: string, format: date-time}
+        windowEnd: {type: string, format: date-time}
+        index: {type: [integer, 'null'], minimum: 0, description: Zero-based home start; null for a delay or no qualifying departure}
+        departure: {type: [string, 'null'], format: date-time}
+        arrival: {type: [string, 'null'], format: date-time}
+        delay:
+          type: [object, 'null']
+          required: [tripId, fromStop, delaySeconds]
+          properties:
+            tripId: {type: string}
+            fromStop: {type: string}
+            delaySeconds: {type: integer, minimum: 60, maximum: 14400}
+    Replay:
+      type: object
+      required: [date, mode, counts, scheduleHash, evidenceHash, samples]
+      properties:
+        date: {type: string, format: date}
+        mode: {enum: [EXPERIMENTAL, UNAVAILABLE, RECONSTRUCTED]}
+        counts:
+          type: object
+          additionalProperties: {type: integer, minimum: 0}
+        scheduleHash: {type: string}
+        evidenceHash: {type: string}
+        samples:
+          type: array
+          items:
+            type: object
+            required: [departure, scheduled, observed, trip]
+            properties:
+              departure: {type: string, pattern: '^\d{2}:\d{2}:\d{2}$'}
+              scheduled: {type: [string, 'null'], pattern: '^\d{2}:\d{2}:\d{2}$'}
+              observed: {type: [string, 'null'], pattern: '^\d{2}:\d{2}:\d{2}$'}
+              trip: {type: [string, 'null']}
+    Coverage:
+      type: object
+      required: [id, name, status, note, replay]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        status: {enum: [scheduled, archive, unavailable]}
+        note: {type: string}
+        replay: {type: boolean, description: True only for Zürich when replay samples exist}
+    Station:
+      type: object
+      required: [id, name, role]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        role: {enum: [origin, destination]}
+    City:
+      type: object
+      required: [id, name, date, zone, start, minutes, stops, note, accessSeconds, egressSeconds, transferSeconds]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        note: {type: string, description: Operator and scope of this dated preset}
+        date: {type: string, format: date}
+        zone: {type: string}
+        start: {type: string, format: date-time}
+        minutes: {type: integer}
+        accessSeconds: {type: integer}
+        egressSeconds: {type: integer}
+        transferSeconds: {type: integer}
+        stops: {type: array, items: {$ref: '#/components/schemas/Station'}}
+    Request:
+      type: object
+      additionalProperties: false
+      required: [city, origin, destination]
+      properties:
+        city: {type: string, enum: [nyc, demo, delhi, tokyo, zurich]}
+        origin: {type: string}
+        destination: {type: string}
+        start: {type: string, format: date-time, description: 'Local minute at or after preset start, end-exclusive window must fit before cutoff.'}
+        minutes: {type: integer, minimum: 1, maximum: 180}
+        baseline: {type: integer, minimum: 0, default: 0, description: Zero-based sample index smaller than minutes}
+        deadline: {type: string, format: date-time}
+        accessSeconds: {type: integer, minimum: 0, maximum: 3600}
+        egressSeconds: {type: integer, minimum: 0, maximum: 3600}
+        transferSeconds: {type: integer, minimum: 0, maximum: 3600, description: Fixed at the preset value except for demo}
+    Point:
+      type: object
+      required: [departure, arrival, status, freeMinutes, lowerBound, taxSeconds, marginSeconds, legs]
+      properties:
+        departure: {type: string, format: date-time}
+        arrival: {type: [string, 'null'], format: date-time}
+        status: {enum: [REACHABLE, NO_JOURNEY_BY_CUTOFF, UNKNOWN, UNSUPPORTED]}
+        freeMinutes: {type: [integer, 'null']}
+        lowerBound: {type: boolean}
+        taxSeconds: {type: [integer, 'null'], description: Arrival change for a five-minute snooze if comparable}
+        marginSeconds: {type: [integer, 'null'], description: Deadline minus arrival when both are known}
+        legs:
+          type: array
+          items:
+            type: object
+            required: [trip, from, to, departure, arrival]
+            properties:
+              trip: {type: string}
+              from: {type: string}
+              to: {type: string}
+              departure: {type: string, format: date-time}
+              arrival: {type: string, format: date-time}
+    Counts:
+      type: object
+      required: [possible, comparable, free, lostService]
+      properties:
+        possible: {type: integer}
+        comparable: {type: integer}
+        free: {type: integer}
+        lostService: {type: integer}
+    Receipt:
+      type: object
+      required: [city, origin, destination, mode, zone, cutoff, policy, solver, sources, accessSeconds, egressSeconds, transferSeconds, baseline, selected, cliff, samples, oneMinute, fiveMinutes]
+      properties:
+        city: {type: string}
+        origin: {type: string}
+        destination: {type: string}
+        mode: {enum: [fictional, scheduled]}
+        zone: {type: string}
+        cutoff: {type: string, format: date-time}
+        policy: {type: string}
+        solver: {type: string}
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              version: {type: string}
+              digest: {type: string}
+        accessSeconds: {type: integer}
+        egressSeconds: {type: integer}
+        transferSeconds: {type: integer}
+        baseline: {type: integer}
+        selected: {$ref: '#/components/schemas/Point'}
+        cliff:
+          type: [object, 'null']
+          description: First largest positive jump; null if no jump or incomplete profile
+          properties:
+            index: {type: integer, description: Index of the later start}
+            penaltySeconds: {type: integer}
+            ties: {type: integer}
+        samples: {type: array, items: {$ref: '#/components/schemas/Point'}}
+        oneMinute: {$ref: '#/components/schemas/Counts'}
+        fiveMinutes: {$ref: '#/components/schemas/Counts'}
+    ButterflyRequest:
+      type: object
+      additionalProperties: false
+      required: [city, origin, destination, tripId, delaySeconds]
+      properties:
+        city: {type: string, enum: [nyc, demo, delhi, tokyo, zurich]}
+        origin: {type: string}
+        destination: {type: string}
+        start: {type: string, format: date-time}
+        minutes: {type: integer, minimum: 1, maximum: 180}
+        accessSeconds: {type: integer, minimum: 0, maximum: 3600}
+        egressSeconds: {type: integer, minimum: 0, maximum: 3600}
+        transferSeconds: {type: integer, minimum: 0, maximum: 3600}
+        tripId: {type: string}
+        fromStop: {type: string, description: Optional stop ID where the delay starts; defaults to the trip first stop}
+        delaySeconds: {type: integer, minimum: 0, maximum: 14400}
+    ButterflyReceipt:
+      type: object
+      required: [scenarioKey, city, origin, destination, mode, zone, cutoff, solver, policy, sources, tripId, fromStop, fromStopName, delaySeconds, tripStops, shiftedSegments, baselineCliff, delayedCliff, summary, caveat, samples]
+      properties:
+        scenarioKey: {type: string}
+        city: {type: string}
+        origin: {type: string}
+        destination: {type: string}
+        mode: {enum: [fictional, scheduled]}
+        zone: {type: string}
+        cutoff: {type: string, format: date-time}
+        solver: {type: string}
+        policy: {type: string}
+        sources: {type: array, items: {type: object}}
+        tripId: {type: string}
+        fromStop: {type: string}
+        fromStopName: {type: string}
+        delaySeconds: {type: integer}
+        tripStops: {type: array, items: {type: object}}
+        shiftedSegments: {type: array, items: {type: object}}
+        baselineCliff: {type: [object, 'null']}
+        delayedCliff: {type: [object, 'null']}
+        summary:
+          type: object
+          required: [possible, matchedFinite, earlier, later, equal, gainedService, lostService, unknown, gainedSeconds, lostSeconds, netSavedSeconds]
+          properties:
+            possible: {type: integer}
+            matchedFinite: {type: integer}
+            earlier: {type: integer}
+            later: {type: integer}
+            equal: {type: integer}
+            gainedService: {type: integer}
+            lostService: {type: integer}
+            unknown: {type: integer}
+            gainedSeconds: {type: integer}
+            lostSeconds: {type: integer}
+            netSavedSeconds: {type: integer}
+        caveat: {type: string}
+        samples: {type: array, items: {type: object}}

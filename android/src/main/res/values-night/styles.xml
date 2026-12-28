@@ -1,0 +1,8 @@
+<resources>
+  <style name="AlarmTheme" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:colorAccent">#FFB47F</item>
+    <item name="android:windowBackground">#0E131F</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+</resources>

@@ -1,0 +1,154 @@
+<resources>
+  <string name="wordmark" translatable="false" description="Product wordmark in page and message headers. [CHAR_LIMIT=48]">ato5.</string>
+  <string name="tonight" description="Alarm overview tab and page title. [CHAR_LIMIT=48]">Tonight</string>
+  <string name="tab_description" description="Distinguishes a navigation button from a page heading, read by screen readers; do not abbreviate. %1$s is a destination such as Tonight. [CHAR_LIMIT=64]">%1$s tab</string>
+  <string name="plan" description="Pickup planning tab and page title. [CHAR_LIMIT=48]">Plan</string>
+  <string name="settings" description="Device access tab and page title. [CHAR_LIMIT=48]">Settings</string>
+  <string name="done" description="Closes a draft editor without scheduling an alarm. [CHAR_LIMIT=48]">Done</string>
+  <string name="alarm_ringing" description="Alarm notification status on the overview. [CHAR_LIMIT=48]">Alarm ringing</string>
+  <string name="check_status" description="Warns of an interrupted or unreadable alarm update. [CHAR_LIMIT=48]">Check alarm status</string>
+  <string name="alarm_off" description="No saved alarm, beside a muted bell. [CHAR_LIMIT=48]">Alarm off</string>
+  <string name="saved_calendar" description="Saved file-based alarm, not a subscription. [CHAR_LIMIT=48]">Calendar alarm saved</string>
+  <string name="saved_alarm" description="A local alarm is saved, not necessarily verified. [CHAR_LIMIT=48]">Alarm saved</string>
+  <string name="current_time" description="Labels the device clock during playback. [CHAR_LIMIT=48]">Current time</string>
+  <string name="no_time" translatable="false" description="Clock placeholder when a draft is invalid. [CHAR_LIMIT=48]">–:––</string>
+  <string name="preview_on" description="Distinguishes an unscheduled wake time, %1$s is its date, e.g. Sat, Dec 26. [CHAR_LIMIT=48]">Draft preview · %1$s</string>
+  <string name="time_passed" description="Warns a saved wake time is past. [CHAR_LIMIT=48]">Wake time passed</string>
+  <string name="not_protected" description="Warns alarm access is incomplete, %1$s is the date, e.g. Sat, Dec 26. [CHAR_LIMIT=48]">%1$s · Check access</string>
+  <string name="countdown" description="Shows the date and remaining time, e.g. %1$s Sat, Dec 26 and %2$s 8 hr 4 min. [CHAR_LIMIT=48]">%1$s · In %2$s</string>
+  <string name="under_minute" description="Remaining time for an alarm due in less than one minute. [CHAR_LIMIT=48]">under a minute</string>
+  <string name="dismiss" description="Stops current playback, not a scheduled alarm. [CHAR_LIMIT=48]">Dismiss ringing</string>
+  <string name="turn_off" description="Opens or accepts a confirmation to cancel a scheduled alarm. [CHAR_LIMIT=48]">Turn off alarm</string>
+  <string name="plan_pickup" description="Opens a manual alarm draft. [CHAR_LIMIT=48]">Plan a pickup</string>
+  <string name="pickup" description="Destination label in a commute route. [CHAR_LIMIT=48]">Pickup</string>
+  <string name="import_calendar" description="Starts one-time calendar event file selection. [CHAR_LIMIT=48]">Import calendar file</string>
+  <string name="alarm_access" description="Opens permission settings. [CHAR_LIMIT=48]">Alarm access</string>
+  <string name="plan_new" description="Shows a separate draft while a saved alarm exists. [CHAR_LIMIT=48]">Plan another pickup</string>
+  <string name="draft_pickup" description="Opens the draft from the overview. [CHAR_LIMIT=48]">Pickup plan</string>
+  <string name="allowed" description="Device access is granted for an alarm permission. [CHAR_LIMIT=48]">Allowed</string>
+  <string name="needs_setup" description="Prompts the user to configure missing alarm permissions. [CHAR_LIMIT=48]">Set up</string>
+  <string name="preview" description="Heading over an unscheduled wake time. [CHAR_LIMIT=48]">Wake-up preview</string>
+  <string name="pickup_date" description="Selects the day of a journey. [CHAR_LIMIT=48]">Pickup date</string>
+  <string name="pickup_time" description="Selects local pickup time. [CHAR_LIMIT=48]">Pickup time</string>
+  <string name="start_date" description="Earliest pickup date for a repeating manual alarm.">Start date</string>
+  <string name="repeat" description="Opens an optional manual recurrence editor.">Repeat</string>
+  <string name="once" description="Clears the repeat selection.">Once</string>
+  <string name="weekdays" description="Selects Monday through Friday.">Weekdays · Mon–Fri</string>
+  <string name="daily" description="Selects all pickup days.">Every day</string>
+  <string name="pickup_days" description="Heading for weekday checkboxes.">Pickup days</string>
+  <string name="repeat_hint" description="Explains local pickup recurrence.">Use your own fixed departure or pickup time. Choose pickup days, or none for once. Repeats start on the first selected day on or after the start date. You may wake the night before.</string>
+  <string name="saved_repeat" description="Saved repeating rule, not a verification.">Repeating alarm saved</string>
+  <string name="review_once" description="One-off alarm source %1$s.">%1$s · Once only</string>
+  <string name="review_repeat" description="Reviews the pickup days %1$s and fixed timezone %2$s.">Manual pickup · %1$s\nRepeats in %2$s until turned off, even when you travel. If clocks skip or repeat that pickup time, there is no alarm for that pickup. No transit or holiday checks.</string>
+  <string name="set_repeat" description="Explicitly approves repeat until cancellation.">Set repeating alarm</string>
+  <string name="stop_repeat" description="Clarifies cancellation of the series in status %1$s.">This cancels the next alarm and all repeats.\n\n%1$s</string>
+  <string name="places" description="Opens an editor for city and both endpoints. [CHAR_LIMIT=48]">Places</string>
+  <string name="mode" description="Selects a prep time suggestion method. [CHAR_LIMIT=48]">Wake-up mode</string>
+  <string name="allowances" description="Opens an editor for preparation, walking and safety minutes. [CHAR_LIMIT=48]">Time allowances</string>
+  <string name="review" description="Reviews but does not yet schedule an alarm. [CHAR_LIMIT=48]">Review wake-up</string>
+  <string name="import_hint" description="Explains calendar file scope below import action. [CHAR_LIMIT=168]">Choose one .ics event. Only its dated pickup is reviewed. It never repeats.</string>
+  <string name="places_hint" description="Explains how draft address text is used. [CHAR_LIMIT=186]">Optional labels, saved on this device when you review. Use coordinates to estimate your walk.</string>
+  <string name="city" description="Label for city input. [CHAR_LIMIT=48]">City or town</string>
+  <string name="city_hint" description="Placeholder for city input. [CHAR_LIMIT=48]">City name</string>
+  <string name="home_address" description="Label for origin input. [CHAR_LIMIT=48]">Home address</string>
+  <string name="home_hint" description="Placeholder for origin input. [CHAR_LIMIT=48]">Street or neighborhood</string>
+  <string name="station" description="Label for destination input. [CHAR_LIMIT=48]">Pickup spot</string>
+  <string name="station_hint" description="Placeholder for destination input. [CHAR_LIMIT=48]">Stop or station</string>
+  <string name="coordinates" description="Reveals optional GPS and coordinate inputs. [CHAR_LIMIT=48]">Coordinates &amp; walk</string>
+  <string name="gps_hint" description="Explains coordinate inputs and GPS, Global Positioning System, privacy. [CHAR_LIMIT=262]">Use decimal degrees or fill in Home from the last known phone location. Using GPS or calculating a walk saves these places locally.</string>
+  <string name="home_lat" description="North or south coordinate of the starting point. [CHAR_LIMIT=48]">Home latitude</string>
+  <string name="home_lon" description="East or west coordinate of the starting point. [CHAR_LIMIT=48]">Home longitude</string>
+  <string name="pickup_lat" description="North or south coordinate of the destination. [CHAR_LIMIT=48]">Pickup latitude</string>
+  <string name="pickup_lon" description="East or west coordinate of the destination. [CHAR_LIMIT=48]">Pickup longitude</string>
+  <string name="use_gps" description="Uses the last known phone position, GPS means Global Positioning System. [CHAR_LIMIT=48]">Use phone GPS for Home</string>
+  <string name="compute" description="Calculates a walking allowance from coordinates. [CHAR_LIMIT=48]">Estimate walking time</string>
+  <string name="mode_hint" description="Explains mode selection before choosing an option. [CHAR_LIMIT=180]">Choose how to suggest prep time. Your minutes stay the same until you accept a suggestion.</string>
+  <string name="sleep" description="Name of the mode prioritizing sleep. [CHAR_LIMIT=48]">Sleep lover</string>
+  <string name="balanced" description="Name of the middle-ground mode. [CHAR_LIMIT=48]">Balanced</string>
+  <string name="never" description="Name of the most cautious mode, not a guarantee. [CHAR_LIMIT=48]">Never late</string>
+  <string name="manual" description="Name of the mode without suggestions. [CHAR_LIMIT=48]">Manual</string>
+  <string name="sleep_desc" description="Explains the shortest suggested preparation method. [CHAR_LIMIT=48]">Median prep time</string>
+  <string name="balanced_desc" description="Explains the middle-ground preparation method. [CHAR_LIMIT=48]">75th percentile</string>
+  <string name="never_desc" description="Explains the cautious preparation method. [CHAR_LIMIT=64]">90th percentile, not a guarantee</string>
+  <string name="manual_desc" description="Explains manual time entry. [CHAR_LIMIT=48]">Use your own minutes</string>
+  <string name="suggest" description="Requests an optional history-based suggestion. [CHAR_LIMIT=48]">Suggest prep time</string>
+  <string name="minute_hint" description="Explains units in a time allowances editor. [CHAR_LIMIT=54]">Enter all times in minutes.</string>
+  <string name="prep" description="Labels preparation duration in minutes. [CHAR_LIMIT=48]">Get ready</string>
+  <string name="walk" description="Labels walking duration in minutes. [CHAR_LIMIT=48]">Walk to pickup</string>
+  <string name="buffer" description="Labels extra margin in minutes. [CHAR_LIMIT=48]">Safety buffer</string>
+  <string name="minimum" description="Labels the preparation floor in minutes. [CHAR_LIMIT=48]">Minimum prep</string>
+  <string name="minimum_hint" description="Explains duration limits and the minimum preparation rule. [CHAR_LIMIT=234]">We use the longer of prep and minimum prep. Allow 1–240 minutes for each, 0–180 for walking and 1–120 for the buffer.</string>
+  <string name="hide" description="Collapses coordinate inputs. [CHAR_LIMIT=48]">Hide</string>
+  <string name="show" description="Expands coordinate inputs. [CHAR_LIMIT=48]">Show</string>
+  <string name="home_updated" description="Confirms last known location use without asserting a current GPS fix. [CHAR_LIMIT=168]">Home filled from the last known location. Check both coordinates before calculating.</string>
+  <string name="walk_updated" description="Displays the calculated walk, %1$s is distance e.g. 120 m and %2$s is duration e.g. 2 min. [CHAR_LIMIT=150]">%1$s straight line · %2$s walk with a 1.25× detour estimate. Draft updated.</string>
+  <string name="optional_places" description="Invites optional route entry. [CHAR_LIMIT=48]">Add home and pickup spot</string>
+  <string name="samples_ready" description="Shows the number of history entries %1$d, e.g. 15, once enough are saved. [CHAR_LIMIT=90]">%1$d saved prep times. Suggestions are ready.</string>
+  <string name="samples_needed" description="Shows current entries %1$d, e.g. 3, below the minimum of ten. [CHAR_LIMIT=120]">%1$d / 10 saved. Add prep times in Settings for suggestions.</string>
+  <string name="draft_date" description="Shows the date %1$s e.g. Dec 26 and time or zone %2$s e.g. 8:00 AM or Europe/Zurich. [CHAR_LIMIT=48]">%1$s · %2$s</string>
+  <string name="breakdown" description="Preparation %1$s, walk %2$s and buffer %3$s, each a duration e.g. 5 min. [CHAR_LIMIT=70]">%1$s prep · %2$s walk · %3$s buffer</string>
+  <string name="draft_time" description="Shows pickup time %1$s e.g. 8:00 AM and total time budget %2$s e.g. 28 min. [CHAR_LIMIT=62]">%1$s pickup · %2$s total</string>
+  <string name="future_wake" description="Asks for a pickup whose wake time is still ahead. [CHAR_LIMIT=48]">Choose a future wake-up.</string>
+  <string name="review_fields" description="A draft field is not valid. [CHAR_LIMIT=48]">Check your entries</string>
+  <string name="route" description="Commute from home label %1$s e.g. Home to pickup %2$s e.g. Station. [CHAR_LIMIT=48]">%1$s → %2$s</string>
+  <string name="city_route" description="City %1$s e.g. Tokyo and route %2$s e.g. Home to Station. [CHAR_LIMIT=48]">%1$s · %2$s</string>
+  <string name="home" description="Default starting location name. [CHAR_LIMIT=48]">Home</string>
+  <string name="whole_minutes" description="Validation message for missing or invalid integer durations. [CHAR_LIMIT=78]">Enter whole minutes in each time field.</string>
+  <string name="notifications" description="Requests or manages alarm notification access. [CHAR_LIMIT=48]">Notifications</string>
+  <string name="alarms" description="Opens Android exact alarm permission settings. [CHAR_LIMIT=48]">Alarms &amp; reminders</string>
+  <string name="your_alarm" description="Heading for status and recovery actions. [CHAR_LIMIT=48]">Your alarm</string>
+  <string name="check_alarm" description="Displays Android alarm status. [CHAR_LIMIT=48]">Check alarm</string>
+  <string name="test_ring" description="Opens confirmation for a real alarm test. [CHAR_LIMIT=48]">Test ring in 1 minute</string>
+  <string name="recovery" description="Opens tools for restoring or dismissing an alarm. [CHAR_LIMIT=48]">Alarm recovery</string>
+  <string name="local_data" description="Groups local history and calendar controls. [CHAR_LIMIT=48]">On this device</string>
+  <string name="prep_history" description="Opens preparation duration history. [CHAR_LIMIT=48]">Prep history</string>
+  <string name="unlink_calendar" description="Opens confirmation to clear local calendar revisions. [CHAR_LIMIT=48]">Unlink calendar pickup</string>
+  <string name="local_note" description="Explains the local-only test build. [CHAR_LIMIT=152]">No account or background calendar access. Keep a backup alarm while testing.</string>
+  <string name="restore_hint" description="Explains alarm recovery requirements. [CHAR_LIMIT=216]">Check notification settings and alarm access before restoring. Missed repeats advance to the next future wake. One-time alarms never roll forward.</string>
+  <string name="notification_settings" description="Opens Android notification preferences. [CHAR_LIMIT=48]">Notification settings</string>
+  <string name="restore" description="Requests restoration of a saved upcoming alarm. [CHAR_LIMIT=48]">Restore saved alarm</string>
+  <string name="history_hint" description="Explains optional local history limits. [CHAR_LIMIT=168]">Save up to 50 recent prep times on this device. Suggestions use at least 10 entries.</string>
+  <string name="actual_prep" description="Labels actual preparation duration input. [CHAR_LIMIT=48]">Actual prep (minutes)</string>
+  <string name="add_sample" description="Saves one prep time in local history. [CHAR_LIMIT=48]">Add local sample</string>
+  <string name="prep_bounds" description="Validation error for actual preparation duration. [CHAR_LIMIT=48]">Enter 1–240 minutes.</string>
+  <string name="erase_history" description="Opens the local history deletion confirmation. [CHAR_LIMIT=48]">Erase prep history</string>
+  <string name="off" description="A device permission is not enabled. [CHAR_LIMIT=48]">Off</string>
+  <string name="access_ready" description="Confirms access without promising alarm audibility. [CHAR_LIMIT=136]">Alarm access is enabled. Check volume and Do Not Disturb separately.</string>
+  <string name="access_hint" description="Explains missing alarm access and where to fix it. [CHAR_LIMIT=178]">Allow notifications and exact alarms. If a prompt no longer appears, open Alarm recovery.</string>
+  <string name="count_50" description="Local sample count %1$d, e.g. 4, out of fifty. [CHAR_LIMIT=48]">%1$d / 50</string>
+  <string name="saved_count" description="Number %1$d of saved local samples e.g. 4, out of fifty. [CHAR_LIMIT=54]">Prep times saved: %1$d / 50</string>
+  <string name="turn_off_question" description="Confirms cancellation of the saved alarm. [CHAR_LIMIT=48]">Turn off alarm?</string>
+  <string name="dismissed" description="Confirms playback service stopped. [CHAR_LIMIT=48]">Alarm dismissed.</string>
+  <string name="no_ring" description="Explains that no playback service is running. [CHAR_LIMIT=48]">No alarm is ringing.</string>
+  <string name="enter_manual" description="Explains manual mode has no suggestions. [CHAR_LIMIT=80]">Enter your prep time in Time allowances.</string>
+  <string name="need_samples" description="Explains why no suggestion is available. [CHAR_LIMIT=92]">Save at least 10 prep times in Settings first.</string>
+  <string name="use_suggestion" description="Accepts a proposed preparation duration. [CHAR_LIMIT=48]">Use suggestion</string>
+  <string name="suggestion" description="Reviews suggested duration %1$s, e.g. 15 min. [CHAR_LIMIT=48]">Use %1$s for prep?</string>
+  <string name="suggestion_hint" description="Explains accepting a suggestion does not schedule. [CHAR_LIMIT=146]">This only changes the draft. Review your wake-up before setting an alarm.</string>
+  <string name="restore_question" description="Confirms requesting a previously saved alarm. [CHAR_LIMIT=48]">Restore saved alarm?</string>
+  <string name="restore_body" description="Displays status %1$s e.g. Not protected, before restoration. [CHAR_LIMIT=106]">%1$s\n\nA missed repeat advances to its next future wake. A missed one-time alarm stays past.</string>
+  <string name="erase_question" description="Confirms deleting local preparation history. [CHAR_LIMIT=48]">Erase all samples?</string>
+  <string name="erase_body" description="Describes consequences of deleting preparation history. [CHAR_LIMIT=120]">This cannot be undone. Your scheduled alarm will not change.</string>
+  <string name="erase" description="Confirms deletion of local history. [CHAR_LIMIT=48]">Erase</string>
+  <string name="unlink_question" description="Confirms removing calendar revisions. [CHAR_LIMIT=48]">Unlink pickup?</string>
+  <string name="unlink_body" description="Explains effects of forgetting calendar events. [CHAR_LIMIT=160]">Erase all event revisions and cancel any calendar alarm. Manual alarms stay set.</string>
+  <string name="unlink" description="Confirms removing calendar revisions. [CHAR_LIMIT=48]">Unlink</string>
+  <string name="test_question" description="Asks permission before requesting a real alarm. [CHAR_LIMIT=48]">Test alarm?</string>
+  <string name="test_body" description="Explains timing and safety of a test alarm. [CHAR_LIMIT=190]">This requests a real alarm in 60 seconds. The test will not start if an alarm is already saved.</string>
+  <string name="start_test" description="Confirms requesting the one-minute alarm test. [CHAR_LIMIT=48]">Start test</string>
+  <string name="stamp" description="Shows local date and time %1$s e.g. Dec 25 at 10:30, zone %2$s e.g. Europe/Zurich, and UTC offset %3$s e.g. +01:00. [CHAR_LIMIT=48]">%1$s · %2$s (%3$s)</string>
+  <string name="manual_source" description="Identifies the source of a reviewed pickup. [CHAR_LIMIT=48]">Manual pickup</string>
+  <string name="calendar_source" description="Identifies a calendar file revision %1$d, e.g. 2. [CHAR_LIMIT=48]">Calendar revision %1$d</string>
+  <string name="apply_cancellation" description="Accepts a cancellation for a linked calendar event. [CHAR_LIMIT=48]">Apply cancellation</string>
+  <string name="set_alarm" description="Final approval of a reviewed alarm request. [CHAR_LIMIT=48]">Set alarm</string>
+  <string name="cancel_question" description="Asks before applying a calendar cancellation. [CHAR_LIMIT=48]">Apply cancellation?</string>
+  <string name="cancel_body" description="Shows revision %1$s e.g. Calendar revision 3 and status %2$s e.g. No alarm scheduled. [CHAR_LIMIT=104]">%1$s\nCancel only the matching linked alarm.\n\n%2$s</string>
+  <string name="with_location" description="Combines pickup source %1$s e.g. Manual pickup and route %2$s e.g. Home to Station. [CHAR_LIMIT=48]">%1$s\n%2$s</string>
+  <string name="review_details" description="Shows source %1$s e.g. Manual pickup, wake %2$s and pickup %3$s dated times, preparation %4$s, walk %5$s, buffer %6$s and minimum %7$s durations e.g. 20 min, and device status %8$s e.g. No alarm scheduled. [CHAR_LIMIT=276]">%1$s\n\nWake up\n%2$s\n\nPickup\n%3$s\n\nPrep %4$s · walk %5$s · buffer %6$s\nMinimum prep: %7$s\n\nThis replaces any current alarm, including repeats.\n%8$s</string>
+  <string name="invalid_document" description="Explains why the selected URI was rejected. [CHAR_LIMIT=72]">Choose a readable calendar document.</string>
+  <string name="invalid_event" description="Explains calendar file could not be parsed. [CHAR_LIMIT=76]">Choose a valid single-event .ics file.</string>
+  <string name="unavailable" description="Fallback error for an unavailable platform action. [CHAR_LIMIT=120]">Action unavailable. Check your entries and Android settings.</string>
+  <string name="back" description="Dismisses a confirmation without taking action. [CHAR_LIMIT=48]">Go back</string>
+  <string name="no_fix" description="Offers a fallback when the device has no cached location. [CHAR_LIMIT=132]">No location available. Enter Home latitude and longitude manually.</string>
+  <string name="declined" description="Offers manual input after access is denied. [CHAR_LIMIT=142]">Location permission declined. You can still enter coordinates manually.</string>
+</resources>

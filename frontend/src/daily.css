@@ -1,0 +1,212 @@
+.daily {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dayControls {
+  padding: clamp(14px, 2vw, 25px);
+}
+.dayControls .spread,
+.daySource,
+.dayInputs,
+.dayTimes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+.dayControls h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  margin-top: 4px;
+}
+.dayControls .tabs {
+  gap: 4px;
+}
+.dayControls .tabs button {
+  font-size: 15px;
+  min-height: 40px;
+  padding-inline: 18px;
+}
+.dayControls .dayIntro,
+.dayFacts,
+.dayControls [role] {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.dayControls [role="alert"] {
+  color: var(--warm);
+}
+.dayControls .dailyFields {
+  margin-block: 16px;
+  gap: 10px;
+  background: var(--group);
+  padding: 6px;
+  border-radius: 22px;
+}
+.dayControls .dailyFields .field {
+  min-height: 60px;
+  grid-column: auto;
+  grid-row: auto;
+}
+.dayInputs {
+  align-items: end;
+  gap: 12px;
+}
+.dayInputs label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  display: grid;
+  gap: 4px;
+  flex: 1 1 98px;
+  min-width: 0;
+}
+.dayInputs :is(select, input, button) {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  min-width: 0;
+  max-width: 100%;
+}
+.dayInputs button {
+  color: var(--blue);
+}
+.daySource {
+  margin: 4px;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--muted);
+}
+.daySource span,
+.dailyResult p:has(svg),
+.dayTrips > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.daySource strong,
+.dayFacts a,
+.dayControls small {
+  color: var(--blue);
+}
+.dayGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(318px, 0.9fr) minmax(0, 1.5fr);
+}
+.dailyResult.card {
+  padding: clamp(16px, 2vw, 26px);
+  background: linear-gradient(132deg, #1e3859, #142944);
+  color: #fff;
+  border-color: #334e70;
+  overflow-wrap: anywhere;
+}
+.dailyResult h2 {
+  font-size: 18px;
+}
+.dailyResult :is(p, small, [role="status"]),
+.dayTrips {
+  color: #cbdcf0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dayTimes {
+  margin-block: 20px 14px;
+  gap: 8px 12px;
+  justify-content: space-between;
+}
+.dayTimes div {
+  display: grid;
+  gap: 4px;
+}
+.dayTimes strong {
+  font: 700 clamp(18px, 1.8vw, 26px)/1.15 var(--display);
+  letter-spacing: -0.04em;
+}
+.dayTimes div:first-child strong {
+  color: #ffbc8a;
+}
+.dailyResult b {
+  color: white;
+}
+.dayTrips {
+  border-block: 1px dashed #ffffff42;
+  padding-block: 15px;
+  margin-block: 15px;
+  display: grid;
+  gap: 12px;
+}
+.dailyResult :is(.snooze, .dayReset) {
+  margin-top: 15px;
+}
+.dailyResult :is(p, [role="status"]):not(:empty) {
+  margin-top: 10px;
+}
+.dailyResult .dayReset:hover {
+  color: #ffd3a8;
+}
+.dayFacts {
+  margin: 0 4px;
+  overflow-wrap: anywhere;
+}
+.dayFacts :is(summary, p) {
+  margin: 6px 0;
+}
+.dayFacts summary {
+  font-weight: 650;
+  color: var(--ink);
+}
+@media (max-width: 920px) {
+  .dayGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dayTimes {
+    justify-content: start;
+    gap: 18px;
+  }
+}
+@media (max-width: 720px) {
+  nav.viewNav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 100%;
+    gap: 3px;
+  }
+  nav.viewNav button {
+    grid-column: span 2;
+    padding: 5px 2px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  nav.viewNav button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .dayControls .dailyFields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dayControls .dailyFields .field {
+    min-height: 54px;
+  }
+  .dayInputs label {
+    flex-basis: 110px;
+  }
+  .dayInputs button {
+    flex: 1 1 110px;
+  }
+}
+@media (max-width: 385px) {
+  nav.viewNav button:nth-child(-n + 3) svg {
+    display: none;
+  }
+  .dayTimes {
+    gap: 6px;
+  }
+}
